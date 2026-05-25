@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model MfCustomer {
+  customer_ref   String @id @default(uuid())
+
+  full_name      String
+
+  email          String @unique
+
+  pan_number     String @unique
+
+  folio_number   String @unique
+
+  holdings       MfHolding[]
+}
+
+model MfScheme {
+  scheme_id      String @id @default(uuid())
+
+  scheme_name    String
+
+  amc_name       String
+
+  category       String
+
+  nav            Float
+
+  holdings       MfHolding[]
+}
+model MfHolding {
+  holding_id      String @id @default(uuid())
+
+  customer_ref    String
+
+  scheme_id       String
+
+  units           Float
+
+  invested_amount Float
+
+  customer MfCustomer @relation(fields: [customer_ref], references: [customer_ref])
+
+  scheme MfScheme @relation(fields: [scheme_id], references: [scheme_id])
+}
