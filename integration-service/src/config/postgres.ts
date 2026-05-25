@@ -1,32 +1,74 @@
-import { Pool, QueryResult, QueryResultRow } from "pg";
-import { env } from "./env";
-import { logger } from "../utils/logger";
+import {
+  Pool,
+  QueryResult,
+  QueryResultRow,
+} from "pg";
 
 export const postgresPool = new Pool({
-  connectionString: env.databaseUrl,
-  max: env.postgresPoolMax
+  connectionString:
+    process.env.DATABASE_URL,
 });
 
-postgresPool.on("error", (error) => {
-  logger.error("Unexpected PostgreSQL pool error", { error });
-});
+postgresPool.on(
+  "error",
+  (error: Error) => {
+
+    console.log(
+      "PostgreSQL Error:",
+      error.message
+    );
+  }
+);
 
 export const connectPostgres = async () => {
-  const client = await postgresPool.connect();
+
   try {
-    await client.query("SELECT 1");
-    logger.info("PostgreSQL connection established");
-  } finally {
+
+    const client =
+      await postgresPool.connect();
+
+    console.log(
+      "PostgreSQL Connected"
+    );
+
     client.release();
+
+  } catch (error) {
+
+    console.log(
+      "PostgreSQL Connection Failed"
+    );
   }
 };
 
-export const query = <T extends QueryResultRow = QueryResultRow>(
-  text: string,
-  params?: unknown[]
-): Promise<QueryResult<T>> => postgresPool.query<T>(text, params);
+export const disconnectPostgres =
+async () => {
 
-export const disconnectPostgres = async () => {
-  await postgresPool.end();
-  logger.info("PostgreSQL connection closed");
+  try {
+
+    await postgresPool.end();
+
+    console.log(
+      "PostgreSQL Disconnected"
+    );
+
+  } catch (error) {
+
+    console.log(
+      "PostgreSQL Disconnect Failed"
+    );
+  }
+};
+
+export const executeQuery = async <
+  T extends QueryResultRow
+>(
+  queryText: string,
+  params?: any[]
+): Promise<QueryResult<T>> => {
+
+  return postgresPool.query<T>(
+    queryText,
+    params
+  );
 };

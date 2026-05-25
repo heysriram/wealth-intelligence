@@ -5,11 +5,33 @@ export const redisClient = createClient({
 });
 
 redisClient.on("error", (err) => {
-  console.log("Redis Error", err);
+  console.log("Redis Error:", err);
 });
 
-(async () => {
-  await redisClient.connect();
+export const connectRedis = async () => {
 
-  console.log("Redis Connected");
-})();
+  try {
+
+    await redisClient.connect();
+
+    console.log("Redis Connected");
+
+  } catch (error) {
+
+    console.log("Redis Connection Failed");
+  }
+};
+
+export const disconnectRedis = async () => {
+
+  try {
+
+    await redisClient.disconnect();
+
+    console.log("Redis Disconnected");
+
+  } catch (error) {
+
+    console.log("Redis Disconnect Failed");
+  }
+};

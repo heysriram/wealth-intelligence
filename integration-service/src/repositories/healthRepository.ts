@@ -1,4 +1,4 @@
-import { query } from "../config/postgres";
+import { executeQuery } from "../config/postgres";
 import { redisClient } from "../config/redis";
 
 type DependencyStatus = "ok" | "error";
@@ -6,7 +6,7 @@ type DependencyStatus = "ok" | "error";
 export class HealthRepository {
   async checkPostgres(): Promise<DependencyStatus> {
     try {
-      await query("SELECT 1");
+      await executeQuery("SELECT 1");
       return "ok";
     } catch {
       return "error";
